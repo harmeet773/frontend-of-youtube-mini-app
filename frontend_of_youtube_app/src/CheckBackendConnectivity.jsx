@@ -4,40 +4,31 @@ import { useDispatch , useSelector} from 'react-redux';
 
 import { setBackendUrl } from "./features/harmeetsYoutubeSlice";
 const CheckBackendConnectivity = ({setBackendStatus}) => {
-  const BACKEND_URL_1 = import.meta.env.VITE_BACKEND_URL_1;
-  const BACKEND_URL_2 = import.meta.env.VITE_BACKEND_URL_2;
+  const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+  // Use only 1 environment variable: VITE_BACKEND_URL
+  // If not set, defaults to http://localhost:3000 on localhost, or empty string on production
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || (isLocal ? "http://localhost:3000" : "https://backend-of-youtube-mini-app-1.onrender.com");
+
   const dispatch = useDispatch();
   const [status, setStatus] = useState("checking");
- 
+
   const YT_BACKEND_URL = useSelector((state) => state.harmeetsYoutube.YT_BACKEND_URL);
-  console.log(YT_BACKEND_URL , "is backend url"); 
+  console.log(YT_BACKEND_URL , "is backend url");
 
   const checkBackend = async () => {
     try {
-      const res1 = await axios.get(`${BACKEND_URL_1}/api/serverStatus`, {
+      const res = await axios.get(`${BACKEND_URL}/api/serverStatus`, {
         timeout: 3000,
       });
-      if (res1.data?.status === "ok" || res1.data?.message === "Server is running") {
+      if (res.data?.status === "ok" || res.data?.message === "Server is running") {
         setBackendStatus(true);
         setStatus("live");
-        dispatch({type:"harmeetsYoutube/setBackendUrl"  , payload : import.meta.env.VITE_BACKEND_URL_1 });
+        dispatch(setBackendUrl(BACKEND_URL));
         return;
       }
     } catch (e) {console.log("error is", e);}
 
-
-    try {
-      const res2 = await axios.get(`${BACKEND_URL_2}/api/serverStatus`, {
-        timeout: 3000,
-      });
-
-      if (res2.data?.status === "ok" || res2.data?.message === "Server is running") {
-        setBackendStatus(true);
-        setStatus("live");
-        dispatch(setBackendUrl(import.meta.env.VITE_BACKEND_URL_2));
-        return;
-      }
-    } catch (e) {console.log("error is", e);}
     setStatus("down");
   };
 
