@@ -5,7 +5,8 @@ import axiosInstance from "../../../api/axiosInstance";
 import AddCommentForm from "./AddCommentForm";
 import "./CommentComponent.css";
 
-const DEFAULT_BACKEND_URL = "http://localhost:10000";
+// Use environment variable for backend URL, fallback to localhost:3000 for development
+const DEFAULT_BACKEND_URL = import.meta.env.VITE_BACKEND_URL_1 || "http://localhost:3000";
 
 function toSafeDisplay(text = "") {
   return String(text)
